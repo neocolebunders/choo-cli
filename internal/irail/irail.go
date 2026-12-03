@@ -68,12 +68,12 @@ func Connections(from, to, date, tm string) ([]Connection, error) {
 	if err != nil {
 		return nil, fmt.Errorf("can't reach iRail: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		var e struct {
 			Message string `json:"message"`
 		}
-		json.NewDecoder(resp.Body).Decode(&e)
+		_ = json.NewDecoder(resp.Body).Decode(&e) // best effort: the message is optional
 		msg, ok := errMessages[resp.StatusCode]
 		if !ok {
 			msg = "iRail is having trouble (" + resp.Status + ")"
