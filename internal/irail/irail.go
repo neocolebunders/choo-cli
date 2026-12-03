@@ -63,9 +63,10 @@ func Connections(from, to, date, tm string) ([]Connection, error) {
 	if tm != "" {
 		q.Set("time", tm)
 	}
-	resp, err := http.Get("https://api.irail.be/connections/?" + q.Encode())
+	client := http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Get("https://api.irail.be/connections/?" + q.Encode())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("can't reach iRail: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
